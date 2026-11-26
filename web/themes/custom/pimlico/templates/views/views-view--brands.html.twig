@@ -2,11 +2,20 @@
 /**
  * @file
  * Brands (Figma T02) and Dine (T02b) listings: title band, category filter
- * bar, a grid of story cards and pagination. On Brands the promo band
- * follows the sixth card (see views-view-unformatted--brands).
+ * bar with the search icon, a grid of story cards and pagination. On Brands
+ * the promo band follows the sixth card (see views-view-unformatted--brands),
+ * except in search results.
+ *
+ * Search (V02, Figma 292:2508): with ?q= the summary row ("6 brands match
+ * ‘antiques’" and Clear search) sits under the filter bar and the grid shows
+ * only the matches. The no-results state isn't designed yet.
+ *
+ * The cards' titles are h3s, so an h2 always comes first: the summary while
+ * searching, otherwise a visually hidden one.
  */
 #}
-<div{{ attributes.addClass('listing', 'listing--' ~ id|clean_class, 'listing--' ~ display_id|clean_class) }}>
+{% set search = listing.search %}
+<div{{ attributes.addClass('listing', 'listing--' ~ id|clean_class, 'listing--' ~ display_id|clean_class, search.keys ? 'listing--searching') }}>
   {{ title_prefix }}
   {{ title_suffix }}
   {% include 'pimlico:page_title' with {
@@ -14,11 +23,22 @@
     intro: header|render|striptags|trim,
     breadcrumb: drupal_block('system_breadcrumb_block'),
   } only %}
-  {% include 'pimlico:filter_bar' with { items: listing.filters, align: listing.align, label: listing.label } only %}
+  {% include 'pimlico:filter_bar' with { items: listing.filters, align: listing.align, label: listing.label, search: search.modal } only %}
+  {% if search.keys %}
+    <div class="listing__summary">
+      <h2 class="listing__summary-text body-l">{{ search.summary }}</h2>
+      {% include 'pimlico:text_link' with { text: 'Clear search'|t, url: search.clear_url, size: 'caps', underlined: true } only %}
+      {% if not rows %}
+        <p class="listing__summary-hint body-m">{{ 'Try another word, or check the spelling.'|t }}</p>
+      {% endif %}
+    </div>
+  {% else %}
+    <h2 class="visually-hidden">{{ display_id == 'page_dine' ? 'Places to eat and drink'|t : 'All brands'|t }}</h2>
+  {% endif %}
   <div class="listing__results">
     {% if rows %}
       <div class="listing__grid">{{ rows }}</div>
-    {% else %}
+    {% elseif not search.keys %}
       <div class="listing__empty">{{ empty }}</div>
     {% endif %}
   </div>

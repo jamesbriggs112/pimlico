@@ -1,0 +1,172 @@
+// Figma "Modal · Search brands" (292:2495) over a 72% surface/inverse scrim.
+// Desktop: a 720px linen-30 panel, centred, 80px below the 69px header,
+// 48px padding and 24px gaps: title row (Heading/S + 44px close), then the
+// field and yellow Search button, then the Body/S helper. Mobile: a
+// full-screen sheet.
+.search-modal {
+  display: contents;
+
+  &__trigger {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: #{to.rem(44px)};
+    height: #{to.rem(44px)};
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-primary);
+    cursor: pointer;
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: var(--focus-outline-width) solid transparent;
+      box-shadow: var(--focus-ring);
+    }
+  }
+
+  // The dialog box fills the viewport and is transparent; ::backdrop is the
+  // scrim. The panel sits inside it.
+  &__dialog {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-primary);
+
+    &::backdrop {
+      background-color: rgb(57 73 89 / 72%);
+    }
+
+    &[open] {
+      display: block;
+    }
+  }
+
+  &__panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-24);
+    box-sizing: border-box;
+    min-height: 100%;
+    padding: var(--space-24);
+    background-color: var(--color-tint-linen-30);
+
+    @include mq($from: tablet) {
+      width: min(#{to.rem(720px)}, calc(100% - 2 * var(--page-gutter)));
+      min-height: 0;
+      margin: #{to.rem(149px)} auto 0;
+      padding: var(--space-48);
+    }
+  }
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16);
+  }
+
+  &__title {
+    margin: 0;
+    @include displayFont;
+    @include headingTrim;
+    font-size: var(--font-size-26);
+    font-weight: var(--font-weight-regular);
+    line-height: 1.25;
+    letter-spacing: -0.5px;
+  }
+
+  &__close {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: #{to.rem(44px)};
+    height: #{to.rem(44px)};
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: var(--focus-outline-width) solid transparent;
+      box-shadow: var(--focus-ring);
+    }
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+
+    @include mq($from: tablet) {
+      flex-direction: row;
+      align-items: flex-end;
+    }
+  }
+
+  &__field {
+    flex: 1 1 auto;
+    min-width: 0;
+
+    // The form component's field styles apply inside .form only.
+    input[type='search'] {
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0;
+      padding: var(--form-element-padding);
+      border: 0;
+      border-bottom: 2px solid var(--color-border-strong);
+      border-radius: 0;
+      background-color: var(--color-white);
+      color: var(--color-text-primary);
+      font: inherit;
+      font-size: var(--font-size-body-m);
+      line-height: var(--line-height-body-m);
+      appearance: none;
+
+      &::placeholder {
+        color: var(--form-element-placeholder-color);
+        opacity: 1;
+      }
+
+      &::-webkit-search-cancel-button {
+        appearance: none;
+      }
+
+      &:focus {
+        outline: none;
+      }
+
+      &:focus-visible {
+        outline: var(--focus-outline-width) solid transparent;
+        box-shadow: var(--focus-ring);
+      }
+    }
+  }
+
+  &__submit {
+    flex: none;
+  }
+
+  &__helper {
+    margin: 0;
+  }
+}
+
+// No page scroll behind the open modal.
+html:has(.search-modal__dialog[open]) {
+  overflow: hidden;
+}

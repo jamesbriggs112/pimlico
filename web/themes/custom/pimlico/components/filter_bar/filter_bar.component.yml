@@ -18,6 +18,10 @@ props:
       title: Alignment
       enum: [center, start]
       default: center
+    search:
+      type: object
+      title: Search
+      description: 'Props for pimlico:search_modal. Adds the search icon on the right; the filters then align left.'
     items:
       type: array
       title: Filters

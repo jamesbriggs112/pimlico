@@ -200,3 +200,26 @@
 .search-popular .filter-bar__list {
   padding-inline: 0;
 }
+
+// Search summary (Figma 292:2652): "6 brands match ‘antiques’" in Body/L
+// beside Clear search, 24px apart on the baseline; 32px above, page margins
+// at the sides. The results' own top space follows.
+.listing__summary {
+  @include pageContainer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-8) var(--space-24);
+  padding-top: var(--space-32);
+
+  &-text {
+    margin: 0;
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-light);
+  }
+
+  &-hint {
+    flex-basis: 100%;
+    margin: 0;
+  }
+}

@@ -1,7 +1,8 @@
-// Figma "Header". Desktop (1440): 24px 40px padding, 1px dark rule, nav lists
-// either side of a 229px logo, search at the far right. Mobile (390): 16px
-// 24px padding, menu button, 239px logo, search. The mobile menu (Figma
-// "Mobile menu") is the same nav shown as a full-screen overlay.
+// Figma "Header" (V02). Desktop (1440): 24px 40px padding, 1px dark rule, nav
+// lists either side of a 229px logo. Mobile (390): 16px 24px padding, menu
+// button on the left, 239px logo on the right. No search: V02 moved search
+// into the Brands and Dine filter bars. The mobile menu (Figma "Mobile
+// menu") is the same nav shown as a full-screen overlay.
 .header {
   position: sticky;
   top: 0;
@@ -14,14 +15,14 @@
   &__inner {
     position: static;
     display: grid;
-    grid-template-columns: auto 1fr auto;
-    grid-template-areas: 'toggle logo search';
+    grid-template-columns: auto 1fr;
+    grid-template-areas: 'toggle logo';
     align-items: center;
     padding: var(--space-16) var(--space-24);
 
     @include mq($from: desktop) {
-      grid-template-columns: 1fr auto 1fr auto;
-      grid-template-areas: 'start logo end search';
+      grid-template-columns: 1fr auto 1fr;
+      grid-template-areas: 'start logo end';
       column-gap: #{to.rem(36px)};
       padding: var(--space-24) var(--space-40);
     }
@@ -51,23 +52,14 @@
 
   &__logo {
     grid-area: logo;
-    justify-self: center;
+    justify-self: end;
     width: #{to.rem(239px)};
     max-width: 100%;
 
     @include mq($from: desktop) {
+      justify-self: center;
       width: #{to.rem(229px)};
     }
-  }
-
-  // 44px targets around 20px icons take no extra height (WCAG 2.5.8).
-  &__search {
-    margin: #{to.rem(-12px)};
-  }
-
-  &__search {
-    grid-area: search;
-    justify-self: end;
   }
 
   // Burger (Figma "menu" icon: two 18px lines 8px apart) that turns into a
@@ -104,7 +96,7 @@
   }
 
   // Mobile menu: a linen panel that unrolls from under the header bar, which
-  // stays in place (burger, logo, search). Links rise in after it.
+  // stays in place (burger and logo). Links rise in after it.
   &__nav {
     @include mq($until: desktop) {
       position: fixed;
@@ -276,8 +268,8 @@
   }
 }
 
-// While the mobile menu is open the bar is solid linen, so the burger, logo
-// and search are visible over a hero too.
+// While the mobile menu is open the bar is solid linen, so the burger and
+// logo are visible over a hero too.
 .header--nav-open {
   @include mq($until: desktop) {
     background-color: var(--color-tint-linen-30);

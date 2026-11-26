@@ -1,0 +1,37 @@
+{#
+/**
+ * @file
+ * Search modal: the search icon button in a listing's filter bar, and the
+ * modal search form it opens (Figma 292:2495). The form submits to the
+ * listing with ?q=, so results show on the listing itself.
+ */
+#}
+{% set attributes = attributes ?: create_attribute() %}
+<div {{ attributes.addClass('search-modal') }} data-search-modal>
+  <button class="search-modal__trigger" type="button" aria-haspopup="dialog" aria-controls="{{ id }}">
+    {% include 'pimlico:icon' with { name: 'search', size: 24 } only %}
+    <span class="visually-hidden">{{ trigger_label|default(title) }}</span>
+  </button>
+
+  <dialog class="search-modal__dialog" id="{{ id }}" aria-labelledby="{{ id }}-title" aria-describedby="{{ id }}-helper" aria-modal="true">
+    <div class="search-modal__panel">
+      <div class="search-modal__top">
+        <h2 class="search-modal__title" id="{{ id }}-title">{{ title }}</h2>
+        <button class="search-modal__close" type="button" data-search-modal-close>
+          {% include 'pimlico:icon' with { name: 'close' } only %}
+          <span class="visually-hidden">{{ 'Close search'|t }}</span>
+        </button>
+      </div>
+      <form class="search-modal__form" action="{{ action }}" method="get" role="search" aria-labelledby="{{ id }}-title">
+        <div class="search-modal__field form-item">
+          <label class="visually-hidden" for="{{ id }}-input">{{ label|default(title) }}</label>
+          <input id="{{ id }}-input" type="search" name="q" value="{{ query }}" placeholder="{{ placeholder }}" autocomplete="off" enterkeyhint="search" minlength="2" required>
+        </div>
+        {% include 'pimlico:button' with { text: 'Search'|t, variant: 'yellow', attributes: create_attribute({ type: 'submit' }), class: 'search-modal__submit' } only %}
+      </form>
+      {% if helper %}
+        <p class="search-modal__helper body-s" id="{{ id }}-helper">{{ helper }}</p>
+      {% endif %}
+    </div>
+  </dialog>
+</div>

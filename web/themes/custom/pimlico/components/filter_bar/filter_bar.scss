@@ -71,3 +71,21 @@ button.filter-bar__link {
     text-underline-offset: var(--link-underline-offset);
   }
 }
+
+// V02 (Figma 286:2985): filters on the left, from the page margin, and the
+// 44px search icon on the right, at the page margin.
+.filter-bar--with-search {
+  display: flex;
+  align-items: center;
+
+  .filter-bar__nav {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .filter-bar__search {
+    flex: none;
+    padding-right: var(--page-gutter);
+    padding-left: var(--space-16);
+  }
+}

@@ -13,6 +13,7 @@ declare(strict_types=1);
 use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Url;
 use Drupal\pimlico_brands\BrandGroups;
+use Drupal\pimlico_search\Hook\ListingSearchHooks;
 
 /**
  * Listing pages that render their own title band and filters.
@@ -29,12 +30,28 @@ function _pimlico_listings(): array {
       'param' => 'category',
       'align' => 'center',
       'label' => t('Filter brands by category'),
+      'search' => [
+        'title' => t('Search brands'),
+        'trigger_label' => t('Search brands'),
+        'label' => t('Search brands'),
+        'placeholder' => t('Brand name, category or what they sell'),
+        'helper' => t('Search by brand name, category or what they sell. Results show brands only.'),
+        'results' => 'brands',
+      ],
     ],
     'brands:page_dine' => [
       'dine' => TRUE,
       'param' => 'category',
       'align' => 'center',
       'label' => t('Filter places to eat and drink'),
+      'search' => [
+        'title' => t('Search Dine'),
+        'trigger_label' => t('Search places to eat and drink'),
+        'label' => t('Search places to eat and drink'),
+        'placeholder' => t('Name, cuisine or type of place'),
+        'helper' => t('Search by name, cuisine or type of place. Results show places to eat and drink only.'),
+        'results' => 'dine',
+      ],
     ],
     'news:page_news' => [
       'types' => _pimlico_story_types(),
@@ -65,7 +82,10 @@ function pimlico_preprocess_views_view(array &$variables): void {
   $cache->addCacheContexts(['url.query_args:' . $param]);
 
   $current = (string) \Drupal::request()->query->get($param, '');
-  $link = fn(array $query = []) => Url::fromRoute('<current>', [], ['query' => $query])->toString();
+  // A search (?q=) stays in place when a filter is chosen, so the filters
+  // narrow the results.
+  $keys = isset($config['search']) ? ListingSearchHooks::keys($view) : '';
+  $link = fn(array $query = []) => Url::fromRoute('<current>', [], ['query' => $query + ($keys !== '' ? ['q' => $keys] : [])])->toString();
   $items = [
     [
       'text' => (string) t('All'),
@@ -112,7 +132,62 @@ function pimlico_preprocess_views_view(array &$variables): void {
     'align' => $config['align'],
     'label' => (string) $config['label'],
   ];
+  if (isset($config['search'])) {
+    $cache->addCacheContexts(['url.query_args:q']);
+    $variables['listing']['search'] = _pimlico_listing_search($view, $config['search'], $keys);
+  }
   $cache->applyTo($variables);
+}
+
+/**
+ * Builds the search modal props and the results summary for a listing.
+ *
+ * @param \Drupal\views\ViewExecutable $view
+ *   The Brands or Dine listing.
+ * @param array $settings
+ *   The listing's search settings from _pimlico_listings().
+ * @param string $keys
+ *   The current search, or ''.
+ *
+ * @return array
+ *   'modal' (pimlico:search_modal props) and, while searching, 'summary'
+ *   (the count line) and 'clear_url'.
+ */
+function _pimlico_listing_search($view, array $settings, string $keys): array {
+  // Clear search keeps the category filter, if one is chosen.
+  $category = \Drupal::request()->query->get('category');
+  $clear = Url::fromRoute('<current>', [], ['query' => is_string($category) && $category !== '' ? ['category' => $category] : []]);
+  $search = [
+    'modal' => [
+      'id' => 'search-' . $settings['results'],
+      'title' => (string) $settings['title'],
+      'trigger_label' => (string) $settings['trigger_label'],
+      'label' => (string) $settings['label'],
+      'placeholder' => (string) $settings['placeholder'],
+      'helper' => (string) $settings['helper'],
+      'action' => $clear->setOption('query', [])->toString(),
+      'query' => $keys,
+    ],
+    'keys' => $keys,
+  ];
+  if ($keys === '') {
+    return $search;
+  }
+  $count = (int) $view->total_rows;
+  $search['count'] = $count;
+  $search['clear_url'] = $clear->setOption('query', is_string($category) && $category !== '' ? ['category' => $category] : [])->toString();
+  $args = ['@count' => $count, '%keys' => $keys, '@keys' => $keys];
+  if ($settings['results'] === 'dine') {
+    $search['summary'] = $count
+      ? \Drupal::translation()->formatPlural($count, '1 place matches ‘@keys’', '@count places match ‘@keys’', $args)
+      : t('No places to eat and drink match ‘@keys’', $args);
+  }
+  else {
+    $search['summary'] = $count
+      ? \Drupal::translation()->formatPlural($count, '1 brand matches ‘@keys’', '@count brands match ‘@keys’', $args)
+      : t('No brands match ‘@keys’', $args);
+  }
+  return $search;
 }
 
 /**
@@ -123,7 +198,8 @@ function pimlico_preprocess_views_view(array &$variables): void {
  */
 function pimlico_preprocess_views_view_unformatted(array &$variables): void {
   $view = $variables['view'];
-  if ($view->id() === 'brands' && $view->current_display === 'page_brands') {
+  // No promo band among search results.
+  if ($view->id() === 'brands' && $view->current_display === 'page_brands' && ListingSearchHooks::keys($view) === '') {
     $variables['promo'] = _pimlico_promo_band($view->display_handler->getHandlers('footer')['entity_block_content'] ?? NULL);
     $variables['promo_after'] = 6;
   }

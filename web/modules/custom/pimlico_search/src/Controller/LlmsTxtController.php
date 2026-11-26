@@ -47,10 +47,9 @@ final class LlmsTxtController implements ContainerInjectionInterface {
       '',
       '## Main pages',
       '',
-      '- [Brands](' . $url('view.brands.page_brands') . '): every shop, showroom and dealer on the street, by category',
-      '- [Dine](' . $url('view.brands.page_dine') . '): restaurants, pubs and cafés',
+      '- [Brands](' . $url('view.brands.page_brands') . '): every shop, showroom and dealer on the street, by category; add ?q= to search them',
+      '- [Dine](' . $url('view.brands.page_dine') . '): restaurants, pubs and cafés; add ?q= to search them',
       '- [News](' . $url('view.news.page_news') . '): stories and press coverage',
-      '- [Search](' . $url('view.search.page_search') . '): search brands and stories',
     ];
     foreach (['Visit', 'Newson’s Yard', 'About Pimlico Road', 'Contact'] as $title) {
       if ($page = $this->load('page', $title, $cache)) {

@@ -14,4 +14,26 @@
     ],
   } only %}
 {% endstory %}
+{% story with_search with {
+  name: 'Brands with search (V02)',
+  parameters: { design: { type: 'figma', url: 'https://www.figma.com/design/REw9zZENN4OEozQHrt17pD/Pimlico-Visuals---V01?node-id=292-2444' } }
+} %}
+  {% include 'pimlico:filter_bar' with {
+    label: 'Filter brands by category',
+    items: [
+      { text: 'All', url: '#', active: true },
+      { text: 'Interiors', url: '#' },
+      { text: 'Antiques & art', url: '#' },
+    ],
+    search: {
+      id: 'story-search-brands',
+      title: 'Search brands',
+      trigger_label: 'Search brands',
+      label: 'Search brands',
+      placeholder: 'Brand name, category or what they sell',
+      helper: 'Search by brand name, category or what they sell. Results show brands only.',
+      action: '#',
+    },
+  } only %}
+{% endstory %}
 {% endstories %}

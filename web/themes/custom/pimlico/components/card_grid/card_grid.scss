@@ -36,7 +36,11 @@
     grid-auto-columns: #{to.rem(290px)};
     gap: var(--space-16);
     @include swipeTrack;
-    padding-bottom: var(--space-4); // room for the focus ring
+    // Room for the focus ring and for descenders below the last line of a
+    // cap-trimmed card title (about 0.25em), which the scrolling track would
+    // otherwise clip. The negative margin keeps the gap to the controls.
+    padding-bottom: var(--space-12);
+    margin-bottom: calc(var(--space-4) - var(--space-12));
 
     > * {
       scroll-snap-align: start;
@@ -54,10 +58,11 @@
     }
   }
 
-  // Mobile arrows under the swipe track, as the image gallery.
+  // Mobile arrows under the swipe track, centred as the image gallery's.
   &__controls {
     @include pageContainer;
     display: flex;
+    justify-content: center;
     gap: var(--space-12);
     padding-top: var(--space-16);
 

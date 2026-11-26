@@ -1,6 +1,6 @@
 uuid: 8c3a1479-3781-4b45-8695-e709202c31b4
 langcode: en
-status: true
+status: false
 dependencies:
   config:
     - search_api.index.content

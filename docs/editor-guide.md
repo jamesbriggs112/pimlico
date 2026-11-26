@@ -18,6 +18,7 @@ How to look after the Pimlico Road website. Log in at `/user/login`.
   Filters appear straight away, in the order of the list: drag terms to reorder them, and rename freely. Give a Brand the new tag to show it on its card. Don't delete and re-create Food & Drink: Dine would stop working. Deleting a category with Brands in it leaves those Brands with no category, so move them first.
 - **Sections** build the page between the hero and "Find the showroom" (see [Adding sections](#adding-sections)). Each is optional, and you can drag them into any order. The usual set follows the design: **Introduction** ("About the house": eyebrow, heading, text), **Quote**, **Image gallery** ("Inside the showroom", with the photography credit as its caption), **Info rows** ("Specialisms" eyebrow, "What you'll find" heading, linen background, one row per specialism) and **Similar brands**. Add **Text** (a heading, paragraphs or both), **Image** and **Video** sections anywhere.
 - **Address** (street and postcode: London and the United Kingdom are added automatically), **Opening hours** (one line per row, e.g. "Monday to Friday: 10am to 6pm"), **Trade, Email and Website** fill the fixed "Find the showroom" section (rows Address, Opening hours, Trade and Contact, and the "Get directions" and "Visit the website" buttons). **Phone** isn't shown on the page; search engines read it from the page's structured data.
+- **Search**: visitors search Brands and Dine with the search icon on the right of each page's filter bar (there's no site-wide search). It looks at a Brand's title, category and the text on its page, so a clear Summary and sections that name what the Brand sells ("antique lighting", "linen") help people find it. A Brand on Dine is only found by the Dine search, and the other way round.
 - **Similar brands**: choose up to three, or leave empty to show three from the same category. They appear in the page's **Similar brands** section (see [Sections that fill themselves](#sections-that-fill-themselves)).
 
 ### Putting a Brand on the map
@@ -40,6 +41,7 @@ If a building isn't on the map, choose the nearest one and ask the developers to
 **Content » Add content » Article or Press article.**
 
 - **News category, Summary and Image** are shared. The News category shows on the article page and picks related stories; story cards (on `/news`, the home page and related stories) show the type and date instead, such as "News · 4 Nov" or "Press · 12 Nov". **Featured** puts the story at the top of `/news` (only one at a time is shown, the newest featured one).
+- **Featured brand** (news articles): adds an "Explore the featured brand" button under the story. If that Brand is later deleted or unpublished the button disappears rather than going to a missing page; choose another Brand to bring it back.
 - **Sections** are the body: add **Text** (headings and paragraphs), **Image** (one photo with its caption), **Image gallery**, **Video** and **Quote** sections in any order (see [Adding sections](#adding-sections)). Every Story ends with a **Related** section.
 - **Related stories** (Articles): choose the stories the Related section shows ("Also on this street"), or leave empty to show stories in the same category.
 - **Related brands** (Press articles): choose up to three Brands for the Related section ("Discover the places in the story"), or leave empty to show three Brands from the street, picked at random.
@@ -95,7 +97,7 @@ The sections made for Pages:
 ## Images and film
 
 - Upload photos at least 1600 px wide; they're cropped to fit each section.
-- Always write alt text that says what's in the photo, unless it's purely decorative.
+- Always write alt text that says what's in the photo, unless it's purely decorative. Never leave the file name ("Gallery 1 landscape"): screen readers read it out. Nine sample photos were given placeholder descriptions on 26 November 2026 (the street, Daylesford's terrace, the Ebury Street corner, Newson's Yard, the Sibyl Colefax shopfront and others); check and refine them in **Content » Media**.
 - **Focal point:** click the part of the photo that must stay in view. Cards, heroes and banners crop around it at every screen size.
 - **YouTube videos**: in a Video section, choose **Add media » Remote video** and paste the YouTube link (a start time such as `?t=90` is kept). The video's thumbnail shows with a play button; nothing loads from YouTube until someone presses play. Vimeo links work too, in the standard player.
 - **Hero films**: a 10–20 second silent loop, under 5 MB. Larger films use a lot of mobile data. The hero's image is required: it shows before the film plays and instead of it for people who prefer reduced motion (the film's first frame works well). Leave the film empty for an image-only hero.

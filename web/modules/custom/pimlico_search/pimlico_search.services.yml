@@ -1,0 +1,5 @@
+services:
+  Drupal\pimlico_search\BrandSearch:
+    arguments:
+      - '@entity_type.manager'
+      - '@plugin.manager.search_api.parse_mode'

@@ -1,0 +1,48 @@
+'$schema': 'https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json'
+name: Search modal
+status: stable
+description: 'Figma "Modal · Search brands" (292:2495): a search icon button that opens a modal search form over the page. Native <dialog>: focus moves to the field, stays inside while open and returns to the icon on close; Esc, the close button or a click on the scrim closes it. Full-screen sheet on mobile.'
+libraryOverrides:
+  css:
+    component:
+      search_modal.scss: {}
+  js:
+    search_modal.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+props:
+  type: object
+  required: [id, title, action]
+  properties:
+    id:
+      type: string
+      title: ID
+      description: 'Unique on the page; the dialog, title, field and helper IDs start with it.'
+    title:
+      type: string
+      title: Title
+      description: 'Heading/S, also the dialog name, e.g. "Search brands".'
+    trigger_label:
+      type: string
+      title: Icon button name
+      description: 'Accessible name of the search icon button, e.g. "Search brands".'
+    label:
+      type: string
+      title: Field label
+      description: 'Visually hidden label for the search field.'
+    placeholder:
+      type: string
+      title: Placeholder
+    helper:
+      type: string
+      title: Helper text
+      description: 'Body/S line under the field.'
+    action:
+      type: string
+      title: Form action
+      description: 'The listing URL the form submits to (GET, ?q=).'
+    query:
+      type: string
+      title: Current query
+      description: 'Prefills the field when a search is showing.'

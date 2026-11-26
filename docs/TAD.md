@@ -38,13 +38,13 @@ The content includes photography, background films, YouTube videos and a contact
 
 ## Site map and structure
 
-Link to designs: Figma "Pimlico Visuals – V01" (`REw9zZENN4OEozQHrt17pD`), pages 01 Desktop, 02 Mobile, 03 Brand with Map and Components.
+Link to designs: Figma "Pimlico Visuals – V01" (`REw9zZENN4OEozQHrt17pD`). Build from pages 01 Desktop · V02 and 02 Mobile · V02 (design round 4, 26 November 2026, see `docs/v02-amends.md`); the V01 pages are the previous round. Also 03 Brand with Map and Components.
 
 | Ref | Page | Built as |
 |---|---|---|
 | T01 | Home | Page with sections |
-| T02 | Brands: listing with category filter (All, then every top-level Brand category except Food & Drink), 12 per page, pagination and a promo band | `brands` view |
-| T02b | Dine: places to eat and drink, filtered by Pubs and restaurants or Cafés | `brands` view |
+| T02 | Brands: listing with category filter (All, then every top-level Brand category except Food & Drink) and a search icon, 12 per page, pagination and a promo band. Search results show on the page (`?q=`) | `brands` view |
+| T02b | Dine: places to eat and drink, filtered by Pubs and restaurants or Cafés, with its own search | `brands` view |
 | T03 | Brand, with "Find the showroom" and the map | Brand content type |
 | T06 | Newson's Yard | Page with sections |
 | T07 | News: featured story, grid of story cards (meta "News · 4 Nov" or "Press · 12 Nov": the story's type, then its date), News/Press filter, pagination | `news` view |
@@ -54,9 +54,8 @@ Link to designs: Figma "Pimlico Visuals – V01" (`REw9zZENN4OEozQHrt17pD`), pag
 | T14 | About Pimlico Road | Page with sections |
 | T15 | Contact: enquiry routes, form (inline validation), success message | Page with sections and a Webform |
 | T16 | Privacy, Cookies, Accessibility | Pages with a Policy text section |
-| T17/T18 | Search and search results, grouped by Brands, Dine, News and Press | `search` view |
 
-Global elements: a header with five top-level links (Brands, Dine, Newson's Yard, News, Visit) and search, a mobile menu, the newsletter sign-up, and a footer with Explore, Information and Follow menus, legal links and the Pimlico Road and Grosvenor logos.
+Global elements: a header with five top-level links (Brands, Dine, Newson's Yard, News, Visit) and no search (V02 moved search into Brands and Dine), a mobile menu, the newsletter sign-up, and a footer with Explore, Information and Follow menus, legal links and the Pimlico Road and Grosvenor logos.
 
 Out of scope: events (confirmed not required, 11 November 2026), accounts or a members' area, and multilingual content (the site is English only).
 
@@ -94,7 +93,7 @@ Only the client's editors log in, with Drupal accounts at `/user/login` (the Gin
 
 #### Public facing
 
-Visitors are anonymous. They can browse everything published, search, use the map, sign up to the newsletter and send the contact form.
+Visitors are anonymous. They can browse everything published, search Brands and Dine, use the map, sign up to the newsletter and send the contact form.
 
 #### Admin
 
@@ -171,7 +170,15 @@ See [Tracking](#tracking).
 
 ### Search
 
-Search API with the database backend (Solr isn't needed at this content volume); Drupal's core search is off. It indexes Brands and Stories. Results are grouped (Brands, Dine, News, Press) with counts in the filter bar, three top hits per group, and every result with a pager once a group is chosen. Before a search, the page shows popular searches and suggestions.
+Search API with the database backend (Solr isn't needed at this content volume); Drupal's core search is off. The `content` index holds Brands and Stories, each with a search group (brands, dine, news or press).
+
+Since design round 4 (V02) there is no site-wide search. Brands and Dine each have a search icon on the right of the filter bar, which opens a search modal (`pimlico:search_modal`, a native `<dialog>`: focus goes to the field, stays in the modal and returns to the icon; Esc, the close button or the scrim close it; a full-screen sheet on mobile). The form submits to the listing itself with `?q=`, so results can be shared and survive a refresh:
+
+- Brands searches only the brands group and Dine only the dine group, matching the name, category and the page's text (description and sections). Partial words match. If nothing matches, each word is swapped for the closest word in the brand names and categories (minor misspellings: "lightng" finds lighting), then the search runs again. Exact name matches rank first, then names that start with the query, then relevance (`BrandSearch`, pimlico_search).
+- The listing's own view shows the results: the matching IDs limit and order its query (`ListingSearchHooks`). The category filters keep `?q=`, so they narrow the results; the pager shows only past 12 (Brands) or 15 (Dine) matches; the promo band is hidden.
+- A summary row under the filter bar reads "6 brands match ‘antiques’" with Clear search, which keeps the chosen category. With no matches it reads "No brands match ‘xyz’" with a hint to try another word; that state isn't designed yet.
+
+The old `/search` page (T17/T18, the `search` view) is disabled, so `/search` is a 404. Its templates (`views-view--search--*.html.twig`) and `includes/search.inc` are still in the theme, unused, until we agree to remove them.
 
 ## Content types
 
@@ -292,7 +299,7 @@ GA4 through Google Tag, with consent mode. The events to track, and who owns the
 
 The site should be tested on all the browsers listed in [Target specification](#target-specification). Results so far are recorded in [launch-checklist.md](launch-checklist.md):
 
-- **Accessibility:** axe finds no WCAG 2.2 AA issues on 17 templates at 390px and 1440px. Keyboard focus is visible throughout, nothing scrolls sideways at 200% zoom, and films respect reduced motion.
+- **Accessibility:** axe (WCAG 2.2 AA and best practice) on 19 templates at 390px and 1440px, including Brands and Dine search results, 26 November 2026. The only issue left is the pumpkin eyebrow contrast (see [Appendix B](#appendix-b-theme-architecture), Palette), kept at the client's request. Keyboard focus is visible throughout, the search modal keeps focus inside and returns it to its icon, nothing scrolls sideways at 200% zoom, films respect reduced motion, and no heading descenders are clipped (cap-trimmed headings are never inside a clipping box without room below). Cards and lead images carry no hidden "Image" label, and the listing grids have an h2 before their h3 card titles.
 - **Map:** the map project's 96 browser checks (`scripts/map-qa.sh`) all pass against the Drupal pages.
 - **Code:** automated tests (Kernel), Drupal coding standards, ESLint and Prettier all pass; `composer audit` is clean.
 - **Still to do by a person:** VoiceOver on macOS and iOS, Safari and iOS devices (especially the map's pinch and full screen), Android Chrome and Firefox.
@@ -368,7 +375,7 @@ These follow the lead developer's reference project (Sheffield Chamber of Commer
 | Paragraph types | snake_case. New types are named for the SDC they render. Some existing types keep other IDs: from the skeleton, `cta` renders `next_step`, `content_grid` renders `card_grid` and `text_wysiwyg_` renders `rich_text`; also `image` renders `figure`, `split_text` renders `split_section`, `video` renders `media_video` and `webform` renders `form_section`; the auto sections `similar_brands` and `related` render `card_grid` | `hero_film`, `street_map`, `info_band`, `policy_content` |
 | Vocabularies | `{context}_{type}` | `brand_category`, `news_category`, `area` |
 | Fields | `field_` + snake_case, no bundle prefix, storage reused across bundles | `field_heading`, `field_text`, `field_image`, `field_sections` |
-| Views | plural nouns | `brands`, `news`, `search` |
+| Views | plural nouns | `brands`, `news` (`search` is disabled) |
 | Menus | kebab-case | `main`, `footer`, `footer-information`, `legal`, `social-media` |
 | SDC folders | snake_case nouns | `story_card`, `info_row`, `youtube_player` |
 | CSS classes | BEM, block = the component in kebab-case | `.story-card__title`, `.info-band--inset` |
@@ -437,10 +444,10 @@ The admin theme is Gin, branded by the `pimlico_admin` module (Fraunces page tit
 |---|---|
 | `pimlico_map` | The Unit entity, the brand feed at `/api/map/brands`, the map on Brand pages, the Unit map picker, and CloudFront purging of the feed. Depends on `pimlico_brands` for the street map categories. |
 | `pimlico_brands` | The Brands and Dine category filters (a contextual filter, so pager links keep `?category=`), card labels, the Brand form's category list grouped as Brands and Dine, Brand page breadcrumbs (`BrandBreadcrumbBuilder`: Home / Brands or Dine / category / Brand) and the post-update that moved Brand pages to sections. `BrandGroups` makes every top-level Brand category a Brands filter except Food & Drink, which it finds by UUID (Structure Sync keeps UUIDs the same on every environment). Filters are keyed by term ID, as Dine's are, so renaming a category keeps its links; term IDs differ between environments, so a link to a filter is made on the environment it's used on. Deleting and re-creating Food & Drink breaks Dine. |
-| `pimlico_search` | Sorts indexed content into search groups (Brands, Dine, News, Press), serves `/llms.txt`, adds the sitemap and `llms.txt` lines to `robots.txt`, and keeps the Home node and component test pages out of the sitemap. Depends on `pimlico_brands`. |
+| `pimlico_search` | Brands and Dine search (`BrandSearch`, `ListingSearchHooks`, see [Search](#search)), sorts indexed content into search groups (Brands, Dine, News, Press), serves `/llms.txt`, adds the sitemap and `llms.txt` lines to `robots.txt`, and keeps the Home node and component test pages out of the sitemap. Depends on `pimlico_brands`. |
 | `pimlico_sections` | The auto sections (ADR-0007): `AutoSections` lists which section fills itself on which content type (Similar brands on Brands, Related on Articles and Press articles) and adds it to a new Brand or Story on its first save. The theme's `includes/auto_sections.inc` renders them from the host node and prints a closing one after the page's fixed parts. |
 | `pimlico_migrate` | Imports Brands, Units and photos from the map project's data and belgraviavillage.com. Uninstalled after launch. |
-| `pimlico_admin` | CMS branding on top of Gin, deploy hooks (`pimlico_admin.deploy.php`) for one-off changes to the site's pages, such as the design round 3 dark sections, the Visit page without "Find Pimlico Road" and the auto sections added to every Brand and Story, and post-updates (`pimlico_admin.post_update.php`) for content that must go before a config import, such as the Podcast episodes. |
+| `pimlico_admin` | CMS branding on top of Gin, deploy hooks (`pimlico_admin.deploy.php`) for one-off changes to the site's pages, such as the design round 3 dark sections, the Visit page without "Find Pimlico Road", the auto sections added to every Brand and Story, and the placeholder alt text and replacement featured brand from the 25 November accessibility review, and post-updates (`pimlico_admin.post_update.php`) for content that must go before a config import, such as the Podcast episodes. |
 
 Each has Kernel tests where it has logic: `pimlico_map` (2), `pimlico_brands` (1), `pimlico_search` (1) and `pimlico_sections` (1). The theme has one more (`tests/src/Kernel/ComponentsThemeTest.php`).
 

@@ -2,8 +2,14 @@
 // 1440x880 (390x680 mobile) photo under a 72% dark-grey scrim; a centred
 // 900px column: lock-up (Fraunces SemiBold 20, 0.28em, with an eyebrow
 // caption), Display L title, Body L text and a Yellow button.
+//
+// V02: the full-width image sits inside a section with the usual top and
+// bottom section space (Figma "Section · Yard banner" 286:10931, 60px; 40px
+// on mobile), so it never butts up against its neighbours. A margin, so the
+// space shows the page background, wherever the banner is used.
 .feature-banner {
   position: relative;
+  margin-block: var(--section-space);
   display: grid;
   place-items: center;
   min-height: #{fluid(680px, 880px)};

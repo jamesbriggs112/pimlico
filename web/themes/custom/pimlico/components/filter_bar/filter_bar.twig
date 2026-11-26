@@ -1,5 +1,10 @@
 {% set attributes = attributes ?: create_attribute() %}
-<nav {{ attributes.addClass(['filter-bar', 'filter-bar--' ~ align|default('center')]).setAttribute('aria-label', label|default('Filter'|t)) }}>
+{# With a search, the filters sit on the left and the search icon on the
+   right (V02, Figma 286:2985); the icon is outside the <nav>, as it isn't
+   a filter. #}
+{% if search %}<div class="filter-bar filter-bar--with-search">{% endif %}
+{% set classes = search ? ['filter-bar__nav'] : ['filter-bar', 'filter-bar--' ~ align|default('center')] %}
+<nav {{ attributes.addClass(classes).setAttribute('aria-label', label|default('Filter'|t)) }}>
   <ul class="filter-bar__list">
     {% for item in items %}
       <li>
@@ -13,3 +18,9 @@
     {% endfor %}
   </ul>
 </nav>
+{% if search %}
+  <div class="filter-bar__search">
+    {% include 'pimlico:search_modal' with search only %}
+  </div>
+</div>
+{% endif %}

@@ -30,10 +30,5 @@
         {% include 'pimlico:button' with { text: 'Sign up to the newsletter'|t, url: newsletter_url|default('#newsletter'), variant: 'yellow', full_width: true, class: 'header__newsletter-link' } only %}
       </div>
     </div>
-
-    <a class="header__icon-button header__search" href="{{ search_url|default('/search') }}">
-      {% include 'pimlico:icon' with { name: 'search' } only %}
-      <span class="visually-hidden">{{ 'Search'|t }}</span>
-    </a>
   </div>
 </header>

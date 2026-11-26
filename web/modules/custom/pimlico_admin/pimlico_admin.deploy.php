@@ -152,3 +152,89 @@ function _pimlico_admin_page_by_alias(string $alias): ?NodeInterface {
   $node = \Drupal::entityTypeManager()->getStorage('node')->load($matches[1]);
   return $node instanceof NodeInterface && $node->bundle() === 'page' ? $node : NULL;
 }
+
+/**
+ * Accessibility review, 25 November 2026: alt text and a dead brand link.
+ *
+ * Nine sample images had alt text made from their file names ("Gallery 1
+ * landscape"). This gives them placeholder descriptions of what they show,
+ * which editors should check and refine in the media library. An image is
+ * only changed while it still has the file-name alt, so an editor's own
+ * text is kept.
+ *
+ * "Lighting a Georgian house" featured a brand that has since been deleted,
+ * so its "Explore the featured brand" button went to a missing page. It now
+ * features CTO Lighting, unless an editor has already chosen another brand.
+ */
+function pimlico_admin_deploy_accessibility_alt_text(): string {
+  $alts = [
+    'gallery-1-landscape.jpg' => [
+      'Gallery 1 landscape',
+      'Georgian brick terrace on Pimlico Road with black and white shopfronts and clipped box in pots along the pavement',
+    ],
+    'gallery-5-landscape.jpg' => [
+      'Gallery 5 landscape',
+      'A row of Pimlico Road shopfronts below brick and red-brick townhouses, with a woman walking past',
+    ],
+    'hero-street.jpg' => [
+      'Hero street',
+      'Two people seen from behind walking along the street, one in a yellow coat and one in a striped jumper',
+    ],
+    'intro-daylesford-terrace.jpg' => [
+      'Intro daylesford terrace',
+      'People eating at tables on the leafy terrace outside Daylesford Organic',
+    ],
+    'intro-ebury-street-corner.jpg' => [
+      'Intro ebury street corner',
+      'The corner of Ebury Street, with green awnings, a French flag and a church spire beyond',
+    ],
+    'newsons-yard-band.jpg' => [
+      'Newsons yard band',
+      'The covered passage into Newson’s Yard, lined with lit showrooms and a sign listing the makers',
+    ],
+    'story-1.jpg' => [
+      'Story 1',
+      'The Sibyl Colefax & John Fowler shopfront on a red-brick terrace, with hanging baskets and plants by the door',
+    ],
+    'story-3.jpg' => [
+      'Story 3',
+      'Diners at tables under green awnings outside a restaurant on Pimlico Road',
+    ],
+    'visit-banner-street-spire.jpg' => [
+      'Visit banner street spire',
+      'Pimlico Road in spring, with trees in blossom, red-brick houses and a church spire at the end of the street',
+    ],
+  ];
+  $done = [];
+  $files = \Drupal::entityTypeManager()->getStorage('file');
+  $media_storage = \Drupal::entityTypeManager()->getStorage('media');
+  foreach ($alts as $filename => [$old, $new]) {
+    foreach ($files->loadByProperties(['uri' => 'public://samples/' . $filename]) as $file) {
+      foreach ($media_storage->loadByProperties(['bundle' => 'image', 'field_media_image' => $file->id()]) as $media) {
+        $item = $media->get('field_media_image')->first();
+        if ($item && $item->get('alt')->getValue() === $old) {
+          $item->set('alt', $new);
+          $media->save();
+          $done[] = $filename;
+        }
+      }
+    }
+  }
+  $message = sprintf('Alt text updated on %d images.', count($done));
+
+  $path = \Drupal::service('path_alias.manager')->getPathByAlias('/news/lighting-georgian-house');
+  $nodes = \Drupal::entityTypeManager()->getStorage('node');
+  $article = preg_match('#^/node/(\d+)$#', $path, $matches) ? $nodes->load($matches[1]) : NULL;
+  if ($article instanceof NodeInterface && $article->hasField('field_featured_brand')) {
+    $field = $article->get('field_featured_brand');
+    if (!$field->isEmpty() && !$field->entity) {
+      $brand = current($nodes->loadByProperties(['type' => 'brand', 'title' => 'CTO Lighting']));
+      $field->setValue($brand ? ['target_id' => $brand->id()] : []);
+      $article->setNewRevision();
+      $article->setRevisionLogMessage('The featured brand had been deleted (pimlico_admin_deploy_accessibility_alt_text).');
+      $article->save();
+      $message .= $brand ? ' "Lighting a Georgian house" now features CTO Lighting.' : ' "Lighting a Georgian house" no longer features a deleted brand.';
+    }
+  }
+  return $message;
+}
